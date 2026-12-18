@@ -1,0 +1,30 @@
+name: 아이튠즈 올리기
+
+# 매시 15분에 아이튠즈 나라별 인기곡 원본을 받아 리센느 뉴스 워커로 올린다. 수동 실행도 된다.
+on:
+  schedule:
+    - cron: "15 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: itunes
+  cancel-in-progress: false
+
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: 코드 체크아웃
+        uses: actions/checkout@v4
+
+      - name: 시험
+        run: python3 -m unittest test_upload
+
+      - name: 아이튠즈 받아 올리기
+        env:
+          ITUNES_UPLOAD_KEY: ${{ secrets.ITUNES_UPLOAD_KEY }}
+        run: python3 upload.py
